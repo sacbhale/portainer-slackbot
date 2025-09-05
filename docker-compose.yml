@@ -2,7 +2,7 @@ version: '3.8'
 
 services:
   homelab-bot:
-    build: .
+    image: sacbhale/portainer-slackbot:latest
     container_name: homelab-slackbot
     restart: unless-stopped
     environment:
