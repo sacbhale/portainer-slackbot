@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  homelab-bot:
+    build: .
+    container_name: homelab-slackbot
+    restart: unless-stopped
+    environment:
+      - SLACK_BOT_TOKEN=${SLACK_BOT_TOKEN}
+      - SLACK_APP_TOKEN=${SLACK_APP_TOKEN}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - AUTH_SECRET_KEY=${AUTH_SECRET_KEY}
+      - AUTH_TOKEN_EXPIRY=${AUTH_TOKEN_EXPIRY:-720}
+      - DATABASE_URL=${DATABASE_URL:-sqlite:///./data/auth.db}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
+      # Portainer API Configuration (Phase D)
+      - PORTAINER_API_URL=${PORTAINER_API_URL}
+      - PORTAINER_API_KEY=${PORTAINER_API_KEY}
+    volumes:
+      # Mount source code for development (remove for production)
+      - ./app:/app/app:ro
+      - ./config:/app/config:ro
+      # Mount logs directory
+      - ./logs:/app/logs
+      # Persist database across container restarts
+      - ./data:/app/data
+    networks:
+      - homelab-network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys; sys.exit(0)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+networks:
+  homelab-network:
+    name: homelab-network
+    driver: bridge
+
